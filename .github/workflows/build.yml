@@ -439,7 +439,7 @@ jobs:
           "$avbtool" verify_image --image "$avb_validation_dir/vendor_boot.img"
 
       - name: Save compiler cache
-        if: ${{ success() && steps.ccache_restore.outputs.cache-hit != 'true' }}
+        if: ${{ (success() || failure()) && steps.ccache_restore.outputs.cache-hit != 'true' }}
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
