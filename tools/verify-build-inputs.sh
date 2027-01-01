@@ -81,7 +81,7 @@ check_file "${DEVICE_DIR}/manifests/orangefox-fox_14.1-pinned.xml"
 check_sha256 "${DEVICE_DIR}/patches/orangefox-build-make.patch" 5f2d3f43a4d78eee6d560a4a169df30fc95de6fa2ed294e3210e684a641a8329
 check_sha256 "${DEVICE_DIR}/patches/orangefox-vendor-twrp.patch" d845e7cc38d612fa838db94da6336820b48d2e4251e109ee7b4ef2f361d22158
 check_sha256 "${DEVICE_DIR}/patches/orangefox-recovery.patch" 59141a5f5f91f612caeb136c6f8626f0313dd593265d6ab49d987adc0c6390bd
-check_sha256 "${DEVICE_DIR}/manifests/device-blobs.sha256" 5b24320c886ecd148050a676316e644b614279b8d3159159743292ce6a46e360
+check_sha256 "${DEVICE_DIR}/manifests/device-blobs.sha256" 4bb091c94fb4f3ea6aada4eb29866a1029ebb283d21b961030298de8bdd78cd9
 
 if [[ "${RODIN_ALLOW_UNPINNED_SOURCE:-0}" != "1" ]]; then
     if ! python3 "${DEVICE_DIR}/tools/verify-source-manifest.py" "${TOP_DIR}" \
@@ -100,10 +100,11 @@ done < <(sed -n 's#.*$(DEVICE_PATH)/\([^:[:space:]]*\):.*#\1#p' "${DEVICE_DIR}/d
 
 check_size "${DEVICE_DIR}/prebuilt/vendor_boot_stock.img" 67108864
 check_size "${DEVICE_DIR}/prebuilt/dtb/mt6899-rodin.dtb" 444841
-check_sha256 "${DEVICE_DIR}/prebuilt/kernel" 55caa83bf1dd1ab5e34521f1faa18532a6110a065123577a1a62d80ee5178569
+check_size "${DEVICE_DIR}/prebuilt/vendor_ramdisk00" 29308751
+check_sha256 "${DEVICE_DIR}/prebuilt/kernel" e3442286c62d29d72a0aff08a480d4f86bd03aec439bd702d2dfaa3fed1d681d
 check_sha256 "${DEVICE_DIR}/prebuilt/dtb/mt6899-rodin.dtb" 38369239c984fc191e36d043d19ccbea4c1cd09ee6c80f8646d9493f650a30ae
-check_sha256 "${DEVICE_DIR}/prebuilt/vendor_boot_stock.img" 499bb470719b790baf90f8b49a0340e09b7ed983f3508736a86a6d1e9b503f47
-check_sha256 "${DEVICE_DIR}/prebuilt/vendor_ramdisk00" 192977d50a121f7a5ddfab0212488ef0dbb0326cad802ce9d664649967a9845c
+check_sha256 "${DEVICE_DIR}/prebuilt/vendor_boot_stock.img" 206e4f72208af36f37f8f456b5083537cbed7057d574fee22f33bb9fc2ab28a7
+check_sha256 "${DEVICE_DIR}/prebuilt/vendor_ramdisk00" 5f0690670e56b41c8452081bf81b8d7ff695bfa28c7321921acfb84544c5c4fd
 check_size "${DEVICE_DIR}/prebuilt/global/vendor_ramdisk00" 29235080
 check_sha256 "${DEVICE_DIR}/prebuilt/global/vendor_ramdisk00" 349cc6598f70ae401afe3071abed6de00815af39c5aded3551cff23364208731
 for module in \
@@ -123,9 +124,10 @@ check_sha256 "${DEVICE_DIR}/prebuilt/global/modules/focaltech_touch_rodin.ko" 87
 check_sha256 "${DEVICE_DIR}/prebuilt/global/modules/nxp_i2c.ko" 8a8ebd267c2715d3efd9dea4da79a63dcc061ff3a0edbdd14a52d947b4b3d7be
 check_sha256 "${DEVICE_DIR}/prebuilt/global/modules/p73.ko" 712cbc4503a2906ca828b1a86add1b5044c3eb892eaeb9c1bbd99450e12fb9a0
 check_sha256 "${DEVICE_DIR}/prebuilt/global/modules/si_haptic.ko" e48b06dc688f5eae1b5568587376aea215b2ae9bb8310867e33df563e652c5ad
-check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/scp.ko" ebae9554467e148256cfbab90f0b6d7943d2818ae0cf09bad8aec650bbd99310
-check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/goodix_core_rodin.ko" 3c2fe7db061743134b715e5a7c361690c3fa36cfacb9c15c1e0bb122e51ac966
-check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/focaltech_touch_rodin.ko" da967ce3f94ecc81153ee91f7e06a2b48eda0526b857688016ef660844bc70b2
+check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/scp.ko" 1e3be1d0c63d5aff624c1e65899b632d8547b48c3b547e32ff9b653bd520b01a
+check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/goodix_core_rodin.ko" 9d03372316568662dbb7bb48ee1d7507bfdc24401abe4b38ee46dc06ac50345d
+check_sha256 "${DEVICE_DIR}/recovery/root/lib/modules/focaltech_touch_rodin.ko" 6477387fb7474ce706c039bd6baf02969c62672eb200ac4dcc47a5a690f7f7cf
+check_sha256 "${DEVICE_DIR}/proprietary/haptics/si_haptic.ko" 26fc82b3e72c476a0bf040b21aab35ff890d0150c6f1804f3179d1e0b5d3e878
 check_sha256 "${DEVICE_DIR}/proprietary/odm/lib64/libtouchreport_alg_fts.so" e7cfb2b4299f0ed317225d53987b6cf9157fb4956b6ff7d42966c101faf3f1e4
 check_sha256 "${DEVICE_DIR}/proprietary/fonts/MiSans.ttf" db6151d5ab2de091fbd8450df9bee1ffcde396c5a359b1030c3c58a952d81be9
 
@@ -141,6 +143,17 @@ check_contains "${DEVICE_DIR}/device.mk" \
 check_contains "${DEVICE_DIR}/device.mk" \
     'rodin_fts_thp_config.ini:recovery/root/system/etc/rodin-touch/rodin_fts_thp_config.ini' \
     "FocalTech TouchReport config copy rule missing"
+check_contains "${DEVICE_DIR}/recovery/root/init.recovery.mt6899.rc" \
+    'libtouchreport_alg_fts.so /vendor/odm/lib64/libtouchreport_alg_fts.so' \
+    "FocalTech algorithm runtime link missing"
+if [[ "${RODIN_FIRMWARE_VARIANT:-cn}" == "cn" ]]; then
+    check_contains "${DEVICE_DIR}/recovery/root/lib/modules/modules.dep" \
+        '/lib/modules/dynamic_readahead.ko:' \
+        "CN HyperOS 4 platform module missing from merged modules.dep"
+    check_contains "${DEVICE_DIR}/recovery/root/lib/modules/modules.load.recovery" \
+        'dynamic_readahead.ko' \
+        "CN HyperOS 4 dynamic_readahead missing from modules.load.recovery"
+fi
 check_contains "${DEVICE_DIR}/recovery/root/lib/modules/modules.load.recovery" \
     'focaltech_touch_rodin.ko' "FocalTech module load entry missing"
 check_contains "${DEVICE_DIR}/recovery/root/lib/modules/modules.dep" \

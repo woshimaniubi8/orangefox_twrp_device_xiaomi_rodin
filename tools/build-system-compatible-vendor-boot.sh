@@ -8,14 +8,20 @@ FIRMWARE_VARIANT="${RODIN_FIRMWARE_VARIANT:-cn}"
 
 case "${FIRMWARE_VARIANT}" in
     cn)
+        # CN HyperOS 4 OS4.0.5.0.XOJCNXM (kernel 6.6.118, also ABI-compatible
+        # with OS4.0.4 / 6.6.118). Platform fragment carries 247 stock modules.
         STOCK_RAMDISK="${DEVICE_DIR}/prebuilt/vendor_ramdisk00"
-        STOCK_RAMDISK_SHA256="192977d50a121f7a5ddfab0212488ef0dbb0326cad802ce9d664649967a9845c"
+        STOCK_RAMDISK_SHA256="5f0690670e56b41c8452081bf81b8d7ff695bfa28c7321921acfb84544c5c4fd"
+        EXPECTED_PLATFORM_MODULES=247
+        VENDOR_BOOT_AVB_FINGERPRINT="alps/hal_mgvi_64_64only_armv82/mgvi_64_64only_armv82:15/AP3A.240905.015.A2/OS4.0.5.0.XOJCN:user/release-keys"
         DEFAULT_OUTPUT_IMAGE="${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-rodin-system-compatible.img"
         DEFAULT_DISABLE_AVB_OUTPUT_IMAGE="${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-rodin-disable-avb-system-compatible.img"
         ;;
     global)
         STOCK_RAMDISK="${DEVICE_DIR}/prebuilt/global/vendor_ramdisk00"
         STOCK_RAMDISK_SHA256="349cc6598f70ae401afe3071abed6de00815af39c5aded3551cff23364208731"
+        EXPECTED_PLATFORM_MODULES=244
+        VENDOR_BOOT_AVB_FINGERPRINT=""
         DEFAULT_OUTPUT_IMAGE="${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-rodin-global-system-compatible.img"
         DEFAULT_DISABLE_AVB_OUTPUT_IMAGE="${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-rodin-global-disable-avb-system-compatible.img"
         ;;
@@ -132,7 +138,7 @@ verify_global_recovery_modules() {
         return
     fi
 
-    # The Global kernel is 6.6.89 while CN is 6.6.77. Build an expected set
+    # The Global kernel is 6.6.89 while CN is 6.6.118. Build an expected set
     # from the immutable Global inputs, apply the same recovery-only patches,
     # then compare it byte-for-byte with the generated recovery fragment.
     # This rejects a stale CN recovery.cpio before it can be paired with a
@@ -159,7 +165,7 @@ verify_global_recovery_modules() {
         fi
         cpio -i --quiet --to-stdout "$archive_path" < "$recovery_cpio" > "$extracted_module"
         if ! cmp -s "$expected_dir/$module" "$extracted_module"; then
-            echo "Global recovery module does not match verified 6.6.89 input: ${module}" >&2
+            echo "Global recovery module does not match verified Global input: ${module}" >&2
             exit 1
         fi
     done
@@ -288,8 +294,8 @@ verify_otg_platform_stack() {
 verify_otg_platform_stack "$platform_root"
 
 platform_module_count="$(find "$platform_root/lib/modules" -maxdepth 1 -type f -name '*.ko' | wc -l)"
-if [ "$platform_module_count" -ne 244 ]; then
-    echo "pruned platform contains $platform_module_count modules; expected 244" >&2
+if [ "$platform_module_count" -ne "$EXPECTED_PLATFORM_MODULES" ]; then
+    echo "pruned platform contains $platform_module_count modules; expected $EXPECTED_PLATFORM_MODULES" >&2
     exit 1
 fi
 
@@ -416,7 +422,10 @@ build_vendor_boot() {
         --prop "com.android.build.vendor_boot.fingerprint:${fingerprint}"
 }
 
-fingerprint="$(cat "${PRODUCT_OUT}/build_fingerprint.txt")"
+# Keep the AVB hash descriptor fingerprint aligned with the stock vendor_boot
+# vendor partition fingerprint for CN HyperOS 4 (Global keeps the build
+# fingerprint behavior it was verified with).
+fingerprint="${VENDOR_BOOT_AVB_FINGERPRINT:-$(cat "${PRODUCT_OUT}/build_fingerprint.txt")}"
 build_vendor_boot "$unsigned_image" "" "$platform_pruned_lz4" "$RECOVERY_LZ4"
 
 # LK was replaced to permit fastboot flashing on affected devices, but Android

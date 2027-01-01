@@ -142,7 +142,7 @@ TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_EROFS := true
 # Recovery uses its own static userspace plus the stock KeyMint/Weaver stack;
 # it does not need Android's system APEX packages.  Excluding the generic
-# TWRP loop loader avoids stale loop devices on this Android 16 layout.
+# TWRP loop loader avoids stale loop devices on this layout.
 TW_EXCLUDE_APEX := true
 TW_DEFAULT_LANGUAGE := zh_CN
 # The first decrypt page opens before encrypted Fox settings can be read.
@@ -163,7 +163,7 @@ TWRP_INCLUDE_LOGCAT := true
 RECOVERY_SDCARD_ON_DATA := true
 BOARD_HAS_LARGE_FILESYSTEM := true
 
-# Android 16 FBE uses the device's MiTEE KeyMint and Gatekeeper services.
+# MiTEE KeyMint and Gatekeeper services handle FBE for both Android 16 and HyperOS 4.
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true

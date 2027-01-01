@@ -100,7 +100,7 @@ jobs:
             cn)
               image_name="OrangeFox-R12.0-Unofficial-rodin-system-compatible.img"
               disable_avb_image_name="OrangeFox-R12.0-Unofficial-rodin-disable-avb-system-compatible.img"
-              firmware_baseline="CN OS3.0.303.0.WOJCNXM"
+              firmware_baseline="CN OS4.0.5.0.XOJCNXM (HyperOS 4, 6.6.118)"
               ;;
             global)
               image_name="OrangeFox-R12.0-Unofficial-rodin-global-system-compatible.img"
@@ -556,7 +556,7 @@ jobs:
 
           - Device-tree commit: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}
           - OrangeFox branch: ${ORANGEFOX_BRANCH}
-          - CN firmware profile: OS3.0.303.0.WOJCNXM
+          - CN firmware profile: OS4.0.5.0.XOJCNXM (HyperOS 4, Android 17, kernel 6.6.118; kernel ABI shared with OS4.0.4)
           - Global firmware profile: OS3.0.301.0.WOJMIXM
           - GitHub run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
 

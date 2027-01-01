@@ -58,8 +58,10 @@
 /lib/modules/clkbuf.ko: /lib/modules/spmi-mtk-pmif.ko /lib/modules/mrdump.ko /lib/modules/aee_aed.ko
 /lib/modules/mtk-mbox-mailbox.ko:
 /lib/modules/industrialio-triggered-buffer.ko: /lib/modules/kfifo_buf.ko
+/lib/modules/dynamic_readahead.ko:
 /lib/modules/panel-alpha-jdi-nt36672e-vdo-60hz.ko: /lib/modules/rt4831a_drv.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
 /lib/modules/mt6375-adc.ko: /lib/modules/industrialio-triggered-buffer.ko /lib/modules/kfifo_buf.ko
+/lib/modules/node_cache.ko: /lib/modules/zsmalloc.ko
 /lib/modules/panel-alpha-jdi-nt36672e-vdo-120hz-threshold.ko: /lib/modules/rt4831a_drv.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
 /lib/modules/kshrink_slabd.ko:
 /lib/modules/panel-alpha-jdi-nt36672e-vdo-120hz.ko: /lib/modules/rt4831a_drv.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
@@ -114,6 +116,12 @@
 /lib/modules/teeperf.ko:
 /lib/modules/panel-o10-42-02-0a-dsc-vdo.ko: /lib/modules/mediatek-drm.ko /lib/modules/drm_display_helper.ko /lib/modules/miev.ko /lib/modules/mdp_drv_dummy.ko /lib/modules/mtk_disp_notify.ko /lib/modules/drm_dma_helper.ko /lib/modules/mtk-afe-external.ko /lib/modules/mmqos-common.ko /lib/modules/mtk-mmdvfs-debug.ko /lib/modules/mtk-mmdvfs-ftrace.ko /lib/modules/mtk-mmdvfs.ko /lib/modules/mtk_dramc.ko /lib/modules/mtk-mminfra-debug.ko /lib/modules/mtk-hw-semaphore.ko /lib/modules/mtk_iommu_util.ko /lib/modules/mtk-mml.ko /lib/modules/tinysys-scmi.ko /lib/modules/system_heap.ko /lib/modules/mtk_sync.ko /lib/modules/mtk_slbc.ko /lib/modules/mtk-icc-core.ko /lib/modules/mtk-mmdvfs-v3.ko /lib/modules/clk-common.ko /lib/modules/mtk-mmdebug-vcp.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko /lib/modules/mtk-cmdq-drv-ext.ko /lib/modules/device-apc-common.ko /lib/modules/mtk-smi-dbg.ko /lib/modules/emi.ko /lib/modules/mtk-smi.ko /lib/modules/vcp_status.ko /lib/modules/iommu_debug.ko /lib/modules/mrdump.ko /lib/modules/mmprofile.ko /lib/modules/aee_aed.ko /lib/modules/irq-dbg.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
 /lib/modules/spi-mt65xx.ko: /lib/modules/irq-dbg.ko
+/lib/modules/nxp_i2c.ko:
+/lib/modules/p73.ko: /lib/modules/spi-mt65xx.ko /lib/modules/nxp_i2c.ko
+/lib/modules/scp.ko: /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko
+/lib/modules/xiaomi_touch_rodin.ko:
+/lib/modules/goodix_core_rodin.ko: /lib/modules/scp.ko /lib/modules/xiaomi_touch_rodin.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko
+/lib/modules/focaltech_touch_rodin.ko: /lib/modules/scp.ko /lib/modules/xiaomi_touch_rodin.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko
 /lib/modules/mt6681-regulator.ko: /lib/modules/i2c-mt65xx.ko /lib/modules/pinctrl-mtk-common-v2_debug.ko /lib/modules/pinctrl-mtk-v2.ko
 /lib/modules/mtk-uart-apdma.ko:
 /lib/modules/mtd_blkdevs.ko: /lib/modules/mtd.ko
@@ -224,6 +232,7 @@
 /lib/modules/mtk_dpc_v1.ko: /lib/modules/mtk_vdisp_v1.ko /lib/modules/mediatek-drm.ko /lib/modules/drm_display_helper.ko /lib/modules/miev.ko /lib/modules/mdp_drv_dummy.ko /lib/modules/mtk_disp_notify.ko /lib/modules/drm_dma_helper.ko /lib/modules/mtk-afe-external.ko /lib/modules/mmqos-common.ko /lib/modules/mtk-mmdvfs-debug.ko /lib/modules/mtk-mmdvfs-ftrace.ko /lib/modules/mtk-mmdvfs.ko /lib/modules/mtk_dramc.ko /lib/modules/mtk-mminfra-debug.ko /lib/modules/mtk-hw-semaphore.ko /lib/modules/mtk_iommu_util.ko /lib/modules/mtk-mml.ko /lib/modules/tinysys-scmi.ko /lib/modules/system_heap.ko /lib/modules/mtk_sync.ko /lib/modules/mtk_slbc.ko /lib/modules/mtk-icc-core.ko /lib/modules/mtk-mmdvfs-v3.ko /lib/modules/clk-common.ko /lib/modules/mtk-mmdebug-vcp.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko /lib/modules/mtk-cmdq-drv-ext.ko /lib/modules/device-apc-common.ko /lib/modules/mtk-smi-dbg.ko /lib/modules/emi.ko /lib/modules/mtk-smi.ko /lib/modules/vcp_status.ko /lib/modules/iommu_debug.ko /lib/modules/mrdump.ko /lib/modules/mmprofile.ko /lib/modules/aee_aed.ko /lib/modules/irq-dbg.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
 /lib/modules/mrdump.ko:
 /lib/modules/pinctrl-mt6899.ko: /lib/modules/pinctrl-mtk-v2.ko
+/lib/modules/mi_wq_dynamic_priority.ko:
 /lib/modules/slbc_trace.ko:
 /lib/modules/blocktag.ko: /lib/modules/mrdump.ko
 /lib/modules/slbc_ipi.ko: /lib/modules/tinysys-scmi.ko /lib/modules/mtk_slbc.ko
@@ -242,9 +251,3 @@
 /lib/modules/uload_ind.ko: /lib/modules/load_track.ko
 /lib/modules/mtk-mmdvfs-ftrace.ko:
 /lib/modules/mtk_mdpm.ko:
-/lib/modules/nxp_i2c.ko:
-/lib/modules/p73.ko: /lib/modules/spi-mt65xx.ko /lib/modules/nxp_i2c.ko
-/lib/modules/scp.ko: /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko
-/lib/modules/xiaomi_touch_rodin.ko:
-/lib/modules/goodix_core_rodin.ko: /lib/modules/scp.ko /lib/modules/xiaomi_touch_rodin.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko
-/lib/modules/focaltech_touch_rodin.ko: /lib/modules/scp.ko /lib/modules/xiaomi_touch_rodin.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko

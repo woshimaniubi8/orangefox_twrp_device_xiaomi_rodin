@@ -10,7 +10,7 @@ device/xiaomi/rodin
 
 其中最关键的内容是：
 
-- `prebuilt/`：303 stock vendor_boot、platform ramdisk、DTB 和 kernel；DTBO 不作为构建输入固定。
+- `prebuilt/`：CN OS4.0.5（HyperOS 4，6.6.118）stock vendor_boot、platform ramdisk、DTB 和 kernel；DTBO 不作为构建输入固定。
 - `proprietary/`：触摸、FBE、MiTEE、Weaver、secure-element、震动和字体文件。
 - `recovery/`：ramdisk、init、fstab、模块、固件和模块元数据。
 - `patches/`：对 `bootable/recovery` 和 `build/make` 的源码 patch。
@@ -34,7 +34,7 @@ device/xiaomi/rodin
 - 设备树外单独保存的 `vendor_boot.img`。
 - 原始完整 MiSans 仓库；设备树已经包含实际使用的 recovery 子集。
 
-原始分区 dump 对升级固件或重新移植有帮助，但对重复构建当前 303 版本不是必需输入。
+原始分区镜像对升级固件或重新移植有帮助，但对重复构建当前 OS4.0.5 CN 与 OS3.0.301 Global profile 不是必需输入。
 
 ## 建议归档方式
 

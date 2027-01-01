@@ -24,8 +24,8 @@
 
 | 文件组 | 典型来源 | 说明 |
 | --- | --- | --- |
-| `recovery/root/lib/modules/goodix_core_rodin.ko` | Android 16 vendor ramdisk/vendor_dlkm | AP 侧 Goodix 驱动，Recovery 专用 patch |
-| `recovery/root/lib/modules/focaltech_touch_rodin.ko` | Android 16 vendor_dlkm | AP 侧 FocalTech 驱动，Recovery 专用 patch；等价手工修复已实机验证 |
+| `recovery/root/lib/modules/goodix_core_rodin.ko` | OS4.0.5 vendor_dlkm（CN 6.6.118） | AP 侧 Goodix 驱动，Recovery 专用 patch |
+| `recovery/root/lib/modules/focaltech_touch_rodin.ko` | OS4.0.5 vendor_dlkm（CN 6.6.118） | AP 侧 FocalTech 驱动，Recovery 专用 patch；等价手工修复已实机验证 |
 | `recovery/root/lib/modules/xiaomi_touch_rodin.ko` | Android 16 vendor ramdisk/vendor_dlkm | Xiaomi touch 控制接口 |
 | `recovery/root/lib/modules/scp.ko` | Android 16 vendor ramdisk/vendor_dlkm | 仅用于满足符号/依赖，Recovery 中禁止注册 SCP driver |
 | `proprietary/odm/bin/hw/vendor.xiaomi.hw.touchfeature-service-recovery` | Android 16 ODM | THP raw frame 用户态服务 |
@@ -34,9 +34,9 @@
 | `proprietary/odm/firmware/rodin_gtp_thp_config*.ini` | Android 16 ODM firmware | Goodix THP 配置 |
 | `proprietary/touch/lib64/*` | Android 16 system/vendor/odm 依赖闭包 | 隔离到 `/system/lib64/rodin-touch`，避免污染 Recovery 全局 libc++ |
 
-CN 3.0.303 `vendor_dlkm` 同时提供 Goodix 和 FocalTech 驱动，ODM 也提供对应的两个 TouchReport 算法。FocalTech 的 6 个 SCP helper 已按与 Goodix 相同的原则禁用，AP SPI/IRQ/THP 路径保持不变；这条路径仍需 FocalTech 设备实测后才能标记为稳定。
+CN OS4.0.5 `vendor_dlkm` 同时提供 Goodix 和 FocalTech 驱动（vermagic `6.6.118-android15-8-g54a15cf3acba-4k`），ODM 也提供对应的两个 TouchReport 算法。注意：默认 CN 配置中，仓库内 `recovery/root/lib/modules` 里的这些模块已是打补丁后的文件，未打补丁的原始来源是 OS4.0.5 `vendor_dlkm`（stock SHA-256 由 `patch-recovery-touch-modules.sh` 校验）。FocalTech 的 6 个 SCP helper 已按与 Goodix 相同的原则禁用，AP SPI/IRQ/THP 路径保持不变；这条路径仍需 FocalTech 设备实测后才能标记为稳定。
 
-Global OS3.0.301 使用 6.6.89 ABI，不能复用上述 CN 6.6.77 的 Recovery-only 模块。对应的
+Global OS3.0.301 使用 6.6.89 ABI，不能复用上述 CN 6.6.118 的 Recovery-only 模块。对应的
 `scp`、`xiaomi_touch_rodin`、Goodix、FocalTech、`nxp_i2c`、`p73` 与 `si_haptic` 位于
 `prebuilt/global/modules/`。`fox_callback.sh` 只在 `RODIN_FIRMWARE_VARIANT=global` 时替换它们；
 触摸 patch 脚本对 Global 的 `scp:init_module` 使用已验证的 `0x20c04` 文件偏移。
@@ -55,11 +55,11 @@ device/xiaomi/rodin/tools/patch-recovery-touch-modules.sh
 
 | 文件组 | 来源 | 约束 |
 | --- | --- | --- |
-| KeyMint/Gatekeeper service | Android 15 vendor `/vendor/bin/hw` | 必须保留原始 `/vendor/bin/hw` 运行路径，MiTEE 会认证 CA 名称 |
+| KeyMint/Gatekeeper service | CN OS4.0.5 vendor `/vendor/bin/hw`（二进制与旧版一致，SHA 未变） | 必须保留原始 `/vendor/bin/hw` 运行路径，MiTEE 会认证 CA 名称 |
 | `tee-supplicant`、`libteecli.so` | Android 15 vendor | 建立 TEE 会话 |
 | Weaver service 和 `ese_weaver.nxp.so` | Android 15 vendor | synthetic password/Weaver |
 | secure-element service、OMAPI/SE 库 | Android 15 vendor | 为 Weaver 建立 eSE 通路 |
-| `vendor/mitee/ta/*.ta` | Android 15 vendor | UUID 必须与 HAL 请求完全一致 |
+| `vendor/mitee/ta/*.ta` | CN OS4.0.5 vendor | `dba51a17`（KeyMint TA）已同步 OS4.0.5 版本，UUID 与 HAL 请求完全一致 |
 | `nxp_i2c.ko`、`p73.ko` | 当前 vendor_dlkm | eSE 设备通路 |
 | VINTF fragment | Android 15 vendor | servicemanager 声明 |
 
@@ -87,7 +87,7 @@ Euclid Flex 与 Fira Code 的四个源码字体合计 335,216 字节。`fox_call
 
 MT6899 在本设备上的可工作 combined vendor ramdisk 小于 60,000,000 字节。大小控制策略：
 
-- platform fragment 保留正常启动必需 first-stage runtime、SELinux、firmware 和 244 个 stock 模块。
+- CN platform fragment 保留正常启动必需 first-stage runtime、SELinux、firmware 和 247 个 stock 模块（Global 为 244 个）。
 - recovery fragment 只保留 7 个补充/patch 模块。
 - 两个 fragment 都使用 LZ4 legacy，不使用 zstd。
 - 保留 terminal、minadbd、sideload、fastbootd 和 lptools。

@@ -7,21 +7,21 @@
 | 项目 | 已验证值 |
 | --- | --- |
 | 设备 | Redmi Turbo 4 / `rodin` / `24129RT7CC` |
-| vendor 固件 | `OS3.0.303.0.WOJCNXM` |
-| kernel ABI | `6.6.77-android15-8-g358a69b2ec0f-4k` |
-| 触摸控制器 | Goodix 已验证；FocalTech 等价手工修复已实机验证 |
+| vendor 固件 | `OS4.0.5.0.XOJCNXM`（同时 ABI 兼容 `OS4.0.4.0.XOJCNXM`） |
+| kernel ABI | `6.6.118-android15-8`（boot 内核 `gf72a02f47f4b`，模块 vermagic `g54a15cf3acba`，逐符号 CRC 与 `__ksymtab` 对拍全部匹配） |
+| 触摸控制器 | Goodix / FocalTech（沿用已验证的 SCP 禁用 + THP raw-frame 方案；HyperOS 4 首次刷入仍需实机回归） |
 | vendor_boot | 303 固件 header v4、DTB、type-1 platform fragment |
 
 不要把该镜像标记为“全版本通用”。建议发布文件名包含：
 
 ```text
-rodin-OrangeFox-OS3.0.303.0-WOJCNXM-dual-touch.img
+OrangeFox-R12.0-Unofficial-rodin-system-compatible.img
 ```
 
 从新源码首次重放 patch 后、尚未完成回归测试的构建应标记为测试版，例如：
 
 ```text
-rodin-OrangeFox-OS3.0.303.0-WOJCNXM-dual-touch-test.img
+OrangeFox-R12.0-Unofficial-rodin-system-compatible.img
 ```
 
 界面中显示的“3.0.303”不足以确认兼容性，必须比较完整 vendor fingerprint、kernel ABI 和触摸控制器。
@@ -72,15 +72,15 @@ androidboot.flash.locked := "0"
 
 该变体用于 LK 已允许 fastboot 刷写、但 Android 仍收到 locked boot 属性，或需跳过 Android first-stage `fs_mgr` 对逻辑分区的 AVB 挂载校验的设备。它不会解锁 Bootloader，也不会改变 Boot ROM 或 LK 的验签与回滚策略；vendor_boot 自身仍保留有效的 AVB hash footer。应先保留标准镜像，并仅在确认需要上述绕过时刷入对应固件基线的 `disable-avb` 镜像。
 
-## 3. 为什么 3.0.4.0 不能直接使用
+## 3. 为什么不能混用其他版本的 vendor_boot
 
-最终 IMG 内置了 303 固件的以下内容：
+CN 最终 IMG 内置了 OS4.0.5（HyperOS 4）固件的以下内容：
 
 - stock DTB 和 vendor_boot header/cmdline。
-- 精简后的 303 type-1 platform ramdisk。
-- 244 个与 303 kernel ABI 匹配的 stock 模块。
-- 303/Android 16 触摸模块和用户态 HAL。
-- 303 vendor 基线的 KeyMint、Gatekeeper、Weaver、secure-element 和 TA。
+- 精简后的 OS4.0.5 type-1 platform ramdisk。
+- 247 个与 OS4.0.5 平台匹配的 stock 模块。
+- OS4.0.5（6.6.118）的触摸模块、SCP 模块和配套 TouchReport 用户态 HAL。
+- OS4.0.5 vendor 基线的 KeyMint（含同步更新后的 KeyMint TA）、Gatekeeper、Weaver、secure-element。
 
 新固件可能同时更新 kernel、DTB、vendor ramdisk、vendor_dlkm、SELinux、HAL 或 TA。混用后可能在 ADB 出现前重启、回落到官方 Recovery，或者正常系统无法启动。
 
@@ -97,7 +97,7 @@ focaltech_touch_rodin.ko
 
 Goodix 和使用等价手工修复的 FocalTech 路径均已有实机触控结果。设备树包含 `focaltech_touch_rodin.ko`、`libtouchreport_alg_fts.so` 和 FTS 配置；自动应用脚本会在编译前验证这些文件及全部加载入口。新源码重放已经通过干净 worktree 测试，但其第一次最终构建仍应在 FocalTech 设备上做一次启动、触摸和系统重启回归。
 
-FocalTech 模块同样调用 SCP reserved-memory 和 IPI 接口，不能原样装入 Recovery。当前补丁将其 6 个 SCP helper 替换为 recovery-only `return 0`，保持 AP SPI、IRQ 和 THP 路径；patched 模块 SHA-256 为 `da967ce3f94ecc81153ee91f7e06a2b48eda0526b857688016ef660844bc70b2`。
+FocalTech 模块同样调用 SCP reserved-memory 和 IPI 接口，不能原样装入 Recovery。当前补丁将其 6 个 SCP helper 替换为 recovery-only `return 0`，保持 AP SPI、IRQ 和 THP 路径；CN 6.6.118 patched 模块 SHA-256 为 `6477387fb7474ce706c039bd6baf02969c62672eb200ac4dcc47a5a690f7f7cf`。
 
 stock 系统会同时加载 Goodix 和 FocalTech 两个模块，因此 `/proc/modules` 只能证明驱动可用，不能证明实际绑定了哪一个。应检查 SPI driver symlink、input 名称和 probe 日志：
 

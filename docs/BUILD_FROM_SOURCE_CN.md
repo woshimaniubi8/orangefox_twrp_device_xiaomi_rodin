@@ -40,7 +40,7 @@ sha256sum rodin-device-tree-*.tar.zst
 | `vendor/recovery` 基线 | `0d7959e6538db5ddfff892cf7dfe207c68b0b753` |
 | 设备 | Redmi Turbo 4 / `rodin` / `24129RT7CC` |
 | SoC | MT6899 |
-| vendor 基线 | `OS3.0.303.0.WOJCNXM`，Android 15/API 35 |
+| CN vendor 基线 | `OS4.0.5.0.XOJCNXM`（HyperOS 4，Android 17 系统，vendor API 35，kernel 6.6.118） |
 | 当前 system | Android 16 HyperOS |
 | 触摸批次 | Goodix 已验证；FocalTech 等价手工修复已实机验证 |
 | vendor_boot | header v4，64 MiB，type-1 platform + type-2 recovery |
@@ -256,7 +256,7 @@ device/xiaomi/rodin/tools/import-global-firmware-inputs.sh \
 ```
 
 脚本只接受已验证的 Global 3.0.301 `vendor_boot.img`，并检查整镜像、type-1
-fragment 和 DTB 哈希。不要手工复制或复用其他 release 的 244 个内核模块。
+fragment 和 DTB 哈希。不要手工复制或复用其他 release 的内核模块（CN OS4.0.5 平台为 247 个，Global 为 244 个）。
 
 ## 7. 为什么不能直接使用普通 vendorbootimage
 
@@ -321,7 +321,7 @@ RODIN_FIRMWARE_VARIANT=global OF_BUILD_JOBS=16 GOMEMLIMIT=12GiB \
 每次成功构建都会生成同一固件 profile 的标准镜像和 `disable-avb` 变体：
 
 ```text
-# CN OS3.0.303.0.WOJCNXM
+# CN OS4.0.5.0.XOJCNXM (HyperOS 4, 6.6.118)
 OrangeFox-R12.0-Unofficial-rodin-system-compatible.img
 OrangeFox-R12.0-Unofficial-rodin-disable-avb-system-compatible.img
 
@@ -391,7 +391,7 @@ file "$VERIFY/vendor_ramdisk00" "$VERIFY/vendor_ramdisk01"
 
 期望结果：
 
-- `vendor_ramdisk00`：type-1 platform，244 个 stock 模块。
+- `vendor_ramdisk00`：type-1 platform，CN OS4.0.5 为 247 个 stock 模块（Global 为 244 个）。
 - `vendor_ramdisk01`：type-2，name=`recovery`，最多 7 个补充模块。
 - 两者都是 LZ4 legacy。
 - combined vendor ramdisk 小于 60,000,000 字节。

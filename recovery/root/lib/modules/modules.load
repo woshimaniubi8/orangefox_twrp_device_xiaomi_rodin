@@ -9,6 +9,7 @@ irq-dbg.ko
 mtk_sync.ko
 mtk_disp_notify.ko
 zsmalloc.ko
+node_cache.ko
 zram.ko
 log_store.ko
 mtk_printk_ctrl.ko
@@ -220,3 +221,5 @@ chipreg.ko
 mtdblock.ko
 mtd.ko
 debug_ext.ko
+mi_wq_dynamic_priority.ko
+dynamic_readahead.ko
