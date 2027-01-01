@@ -131,20 +131,22 @@ upx_binaries=(
     vendor.xiaomi.hw.touchfeature-service-recovery vold_prepare_subdirs
     watchdogd ziptool android.hardware.boot@1.2-service
 )
-for name in "${upx_binaries[@]}"; do
-    binary="$ramdisk/system/bin/$name"
-    if [ ! -f "$binary" ]; then
-        echo "missing selected UPX binary: $binary" >&2
-        exit 1
-    fi
-    chmod 0755 "$binary"
-    "$upx_bin" -q --lzma "$binary" >/dev/null
-    "$upx_bin" -q -t "$binary" >/dev/null
-done
 
-# Modern fs_config assigns unknown /sbin files mode 0644. Place the actual
-# terminal tools and helper scripts under /system/bin (which receives 0755)
-# and retain their historical /sbin paths as compatibility symlinks.
+# Additional non-interactive / diagnostic / packaging tools known to sit in
+# system/bin (or /sbin moved to system/bin) on rodin. UPX is validated with
+# `upx -t` and every candidate is backed up and restored if anything fails.
+upx_extra=(lpunpack lpmake lpadd lpflash snapuserd fsck.erofs mkfs.erofs
+           sload_f2fs keystore_auth lptools zip unzip gnused gnutar grep zstd lz4 xz gnudate)
+
+# Standalone compressed helper payloads (e.g. FFiles/nano/bin/nano.bin) are
+# regular ELF executables as well; compress only when UPX self-test passes.
+extra_elf_paths=()
+while IFS= read -r -d '' path; do
+    extra_elf_paths+=("$path")
+done < <(find "$ramdisk" -path '*/FFiles/nano/bin/*' -type f -print0 2>/dev/null || true)
+
+# Move /sbin regular files into /system/bin (mode 0755) before running UPX so
+# tools packaged in /sbin such as magiskboot are also compressed in one pass.
 while IFS= read -r -d '' source; do
     name="$(basename "$source")"
     target="$ramdisk/system/bin/$name"
@@ -156,6 +158,62 @@ while IFS= read -r -d '' source; do
     fi
     ln -s "/system/bin/$name" "$source"
 done < <(find "$ramdisk/sbin" -maxdepth 1 -type f -print0)
+
+upx_saved_total=0
+for name in "${upx_binaries[@]}"; do
+    binary="$ramdisk/system/bin/$name"
+    if [ ! -f "$binary" ]; then
+        echo "missing selected UPX binary: $binary" >&2
+        exit 1
+    fi
+    before=$(stat -c %s "$binary")
+    chmod 0755 "$binary"
+    "$upx_bin" -q --lzma "$binary" >/dev/null
+    "$upx_bin" -q -t "$binary" >/dev/null
+    after=$(stat -c %s "$binary")
+    upx_saved_total=$((upx_saved_total + before - after))
+done
+
+extra_candidates=()
+for name in "${upx_extra[@]}"; do
+    extra_candidates+=("$ramdisk/system/bin/$name")
+done
+if [ "${#extra_elf_paths[@]}" -gt 0 ]; then
+    extra_candidates+=("${extra_elf_paths[@]}")
+fi
+
+for binary in "${extra_candidates[@]}"; do
+    if [ ! -f "$binary" ] || [ -L "$binary" ]; then
+        continue
+    fi
+    name="$(basename "$binary")"
+    if ! file "$binary" | grep -q ELF; then
+        continue
+    fi
+    if strings -a "$binary" | grep -q 'UPX!'; then
+        echo "-- UPX extra skip $name (already UPX-compressed)"
+        continue
+    fi
+    backup="${ramdisk}/system/etc/.upx-backup-${name}"
+    cp -fp "$binary" "$backup"
+    before=$(stat -c %s "$binary")
+    chmod 0755 "$binary"
+    if "$upx_bin" -q --lzma "$binary" >/dev/null 2>&1 && \
+            "$upx_bin" -q -t "$binary" >/dev/null 2>&1; then
+        after=$(stat -c %s "$binary")
+        upx_saved_total=$((upx_saved_total + before - after))
+        rm -f "$backup"
+    else
+        cp -fp "$backup" "$binary"
+        chmod 0755 "$binary"
+        echo "-- UPX extra skipped for $name (kept original binary)"
+        rm -f "$backup"
+    fi
+done
+echo "-- UPX saved $upx_saved_total bytes (uncompressed) across ${#upx_binaries[@]} core + extra binaries"
+
+# Modern fs_config assigns unknown /sbin files mode 0644; all /sbin regular
+# files were moved to /system/bin (mode 0755) above with /sbin symlinks left behind.
 
 if [ -d "$terminfo" ]; then
     keep_dir=$(mktemp -d)
