@@ -10,19 +10,23 @@ FOCALTECH="$MODULE_DIR/focaltech_touch_rodin.ko"
 RETURN_ZERO_HEX="00008052c0035fd6"
 ENABLE_THP_HEX="09dd06b9"
 
-SCP_STOCK_SHA256="af84b1e99602b656bb97b1268740bb773c6595caf1a9d895e76fe3e576a40c5b"
-GOODIX_STOCK_SHA256="f97aaabb76d8fb3a9498ccc08593f0b479d64fbff8fb5b03ae6e4c76ca142326"
-FOCALTECH_STOCK_SHA256="59e7e9fb540e14e1e9dbd5e0fe13da57ef4ca9ca9ce930ed693cc89dec3d2558"
-SCP_PATCHED_SHA256="ebae9554467e148256cfbab90f0b6d7943d2818ae0cf09bad8aec650bbd99310"
-GOODIX_PATCHED_SHA256="3c2fe7db061743134b715e5a7c361690c3fa36cfacb9c15c1e0bb122e51ac966"
-GOODIX_NO_THP_SHA256="24128b834c42cc81d24dd6072fb6dcce1891040949c4271c614b89b11763fba0"
-FOCALTECH_PATCHED_SHA256="da967ce3f94ecc81153ee91f7e06a2b48eda0526b857688016ef660844bc70b2"
-GLOBAL_SCP_STOCK_SHA256="b23492d891d88afcb00637a49b19b5fa460e2ee2c297d7436dd2ada22cffcd17"
-GLOBAL_GOODIX_STOCK_SHA256="c0e54ace6d081d949db7b900b0f10f890b7bf9e5eb763878f3c6874b806178d7"
-GLOBAL_FOCALTECH_STOCK_SHA256="87c41bce1aa64d855b685c5105ed177fe499968d44b802b48d7bd620697fe9da"
-GLOBAL_SCP_PATCHED_SHA256="f75c3dc21e7a0d7fa31b59933c42743722745389fde264de07561e44a899a385"
-GLOBAL_GOODIX_PATCHED_SHA256="9a057f0b86acf69ba5530eb0ff081703263b53850307abe6ac79db4a01b80be2"
-GLOBAL_FOCALTECH_PATCHED_SHA256="5806953c80ee0c88b1b4f89084ee06653bcdc57624ed97262a620690c2ae1ac4"
+# CN HyperOS 4 OS4.0.5.0.XOJCNXM (kernel 6.6.118) stock and recovery-patched module hashes.
+# These replace the retired CN OS3.0.303 (6.6.77) default hashes; Global keeps its own set below.
+SCP_STOCK_SHA256="30594f58314f24c9005b1d903446b0130b119558eca8998901982d1af8e1fdb7"
+GOODIX_STOCK_SHA256="135c44629e41f7098a3163b4e9a3e0212083dd2a6f6e3cfdf6601c09b8be2e7a"
+FOCALTECH_STOCK_SHA256="e040c936aa88190ed1f2f7e28f1ea8a95fa6596744ff63dbe28043b2a372cee4"
+SCP_PATCHED_SHA256="1e3be1d0c63d5aff624c1e65899b632d8547b48c3b547e32ff9b653bd520b01a"
+GOODIX_PATCHED_SHA256="9d03372316568662dbb7bb48ee1d7507bfdc24401abe4b38ee46dc06ac50345d"
+# CN 6.6.118 stock goodix_core_rodin.ko already enables default_thp (09dd06b9 at 0x12e08),
+# so there is no separate NO_THP stock variant for the current CN baseline.
+GOODIX_NO_THP_SHA256=""
+FOCALTECH_PATCHED_SHA256="6477387fb7474ce706c039bd6baf02969c62672eb200ac4dcc47a5a690f7f7cf"
+GLOBAL_SCP_STOCK_SHA256="98665c1d07accbb98c6d804ab39c20c9831a9c04a87e876b9f6b166382bbe486"
+GLOBAL_GOODIX_STOCK_SHA256="7b37fdd569944ce3618002e734fb01a32183b3cf105ea0046494755104192a94"
+GLOBAL_FOCALTECH_STOCK_SHA256="2a744c0ba60ae41c7acd6d3339685321edb7ad6eb4ff690c5c1e6d4b233e86fa"
+GLOBAL_SCP_PATCHED_SHA256="c2f2ecaed08f034dd1746a306dbe502e432a3354e89c26485337fcb46636aa93"
+GLOBAL_GOODIX_PATCHED_SHA256="d12a4ecaab40edea9c4cff660110200772275e467f556ba349cc192cb9df43ce"
+GLOBAL_FOCALTECH_PATCHED_SHA256="dbe329759a1a83504bc5066b8f320331d9e8070545dc2b3b521a9acdc8b31b37"
 
 read_hex() {
     od -An -v -tx1 -j "$2" -N 8 "$1" | tr -d ' \n'
@@ -144,13 +148,10 @@ fi
 # original module ABI and symbol CRCs, but do not register the SCP platform
 # driver. Goodix still probes its AP-side SPI path; its SCP offload helpers are
 # disabled because their backing memory and IPI endpoint do not exist here.
-if [[ "$FIRMWARE_VARIANT" == "global" ]]; then
-    # Global 6.6.89 moves .init.text by 0x178 bytes. The remaining AP-side
-    # touch helper offsets are unchanged and checked by patch_return_zero.
-    patch_return_zero "$SCP" $((0x20c04)) "scp:init_module"
-else
-    patch_return_zero "$SCP" $((0x20a8c)) "scp:init_module"
-fi
+# Both CN OS4.0.5 and Global OS4.0.2 (both kernel 6.6.118) place scp:init_module
+# at file offset 0x20c04. All Goodix/FocalTech SCP helper offsets are identical
+# across both builds and verified against the pinned hashes above.
+patch_return_zero "$SCP" $((0x20c04)) "scp:init_module"
 patch_return_zero "$GOODIX" $((0x26e90)) "goodix:scp_tp_get_reserve_mem"
 patch_return_zero "$GOODIX" $((0x26f64)) "goodix:scp_tp_ipi_send"
 patch_return_zero "$GOODIX" $((0x27014)) "goodix:scp_tp_sendparam"
@@ -164,7 +165,7 @@ patch_return_zero "$FOCALTECH" $((0x35e94)) "focaltech:scp_tp_init"
 patch_return_zero "$FOCALTECH" $((0x3634c)) "focaltech:scp_tp_exit"
 patch_return_zero "$FOCALTECH" $((0x363a0)) "focaltech:scp_tp_switch"
 
-# Xiaomi's Android 16 TouchReport daemon consumes Goodix raw frames and writes
+# Xiaomi's TouchReport daemon consumes Goodix raw frames and writes
 # the resulting coordinates back through /dev/xiaomi-touch. Keep THP enabled;
 # the earlier standard-event experiment is not compatible with this pipeline.
 restore_default_thp "$GOODIX"

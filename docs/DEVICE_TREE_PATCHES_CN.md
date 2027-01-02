@@ -113,7 +113,7 @@ device/xiaomi/rodin/tools/apply-orangefox-patches.sh "$PWD"
 
 ## Global 固件输入
 
-Global OS3.0.301.0.WOJMIXM 的 244 个 type-1 platform 内核模块与 CN OS3.0.303.0.WOJCNXM 不同。两者 DTB、fstab、first-stage init、SELinux 数据和 type-2 stock recovery fragment 相同，但 type-1 fragment 不能交叉使用。
+Global OS4.0.2.0.XOJMIXM 的 244 个 type-1 platform 内核模块与 CN OS4.0.5.0.XOJCNXM 的 247 个模块不同（同属 6.6.118 KMI，但 vendor_dlkm/平台模块构建哈希不同）。两者 DTB、fstab、first-stage init 一致，但 type-1 fragment 和平台模块构建必须匹配各自固件，不能交叉使用。
 
 补丁不包含 29,235,080 字节的 `prebuilt/global/vendor_ramdisk00`。从完整 Global 固件包导入：
 

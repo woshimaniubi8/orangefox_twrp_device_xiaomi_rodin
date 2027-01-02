@@ -40,7 +40,7 @@ sha256sum rodin-device-tree-*.tar.zst
 | `vendor/recovery` 基线 | `0d7959e6538db5ddfff892cf7dfe207c68b0b753` |
 | 设备 | Redmi Turbo 4 / `rodin` / `24129RT7CC` |
 | SoC | MT6899 |
-| vendor 基线 | `OS3.0.303.0.WOJCNXM`，Android 15/API 35 |
+| CN vendor 基线 | `OS4.0.5.0.XOJCNXM`（HyperOS 4，Android 17 系统，vendor API 35，kernel 6.6.118） |
 | 当前 system | Android 16 HyperOS |
 | 触摸批次 | Goodix 已验证；FocalTech 等价手工修复已实机验证 |
 | vendor_boot | header v4，64 MiB，type-1 platform + type-2 recovery |
@@ -158,7 +158,7 @@ recovery patch 包含：
   `usb-otg-vbus` regulator 并切换 host；失败、
   按 X 停止或拔出后恢复 device/MTP 和 sink 偏好。内部 UFS 的 `sdX` 节点始终不会被识别为
   OTG 介质，且 host 期间不会读取会阻塞的 role-switch `role` 属性。
-- Global OS3.0.301.0.WOJMIXM 必须设置 `RODIN_FIRMWARE_VARIANT=global`。它使用自己的
+- Global OS4.0.2.0.XOJMIXM 必须设置 `RODIN_FIRMWARE_VARIANT=global`。它使用自己的
   6.6.89 platform ramdisk；最终打包还会替换 7 个 ABI 相关的触摸、haptic 和 eSE 模块，
   并在 Make 复制 `recovery/root` 前生成已修补的模块源目录，避免产品复制顺序覆盖 Global
   模块。该目录应用 Global 固定偏移的 SCP/Goodix/FocalTech Recovery patch；该 patch 使用
@@ -245,7 +245,7 @@ ls -lh "$PRODUCT_TMP"
 
 当前已验证输入的哈希见 [prebuilt/README.md](../prebuilt/README.md)。
 
-CN 是默认 profile。Global OS3.0.301.0.WOJMIXM 必须选择它自己的 type-1
+CN 是默认 profile。Global OS4.0.2.0.XOJMIXM 必须选择它自己的 type-1
 platform fragment；不要把默认 CN 成品刷入 Global 系统。
 
 从完整 Global 固件包填充该 fragment：
@@ -256,7 +256,7 @@ device/xiaomi/rodin/tools/import-global-firmware-inputs.sh \
 ```
 
 脚本只接受已验证的 Global 3.0.301 `vendor_boot.img`，并检查整镜像、type-1
-fragment 和 DTB 哈希。不要手工复制或复用其他 release 的 244 个内核模块。
+fragment 和 DTB 哈希。不要手工复制或复用其他 release 的内核模块（CN OS4.0.5 平台为 247 个，Global 为 244 个）。
 
 ## 7. 为什么不能直接使用普通 vendorbootimage
 
@@ -311,7 +311,7 @@ OF_BUILD_JOBS=16 GOMEMLIMIT=12GiB \
   device/xiaomi/rodin/build-lowmem.sh vendorbootimage
 ```
 
-Global OS3.0.301.0.WOJMIXM 使用：
+Global OS4.0.2.0.XOJMIXM 使用：
 
 ```bash
 RODIN_FIRMWARE_VARIANT=global OF_BUILD_JOBS=16 GOMEMLIMIT=12GiB \
@@ -321,11 +321,11 @@ RODIN_FIRMWARE_VARIANT=global OF_BUILD_JOBS=16 GOMEMLIMIT=12GiB \
 每次成功构建都会生成同一固件 profile 的标准镜像和 `disable-avb` 变体：
 
 ```text
-# CN OS3.0.303.0.WOJCNXM
+# CN OS4.0.5.0.XOJCNXM (HyperOS 4, 6.6.118)
 OrangeFox-R12.0-Unofficial-rodin-system-compatible.img
 OrangeFox-R12.0-Unofficial-rodin-disable-avb-system-compatible.img
 
-# Global OS3.0.301.0.WOJMIXM
+# Global OS4.0.2.0.XOJMIXM
 OrangeFox-R12.0-Unofficial-rodin-global-system-compatible.img
 OrangeFox-R12.0-Unofficial-rodin-global-disable-avb-system-compatible.img
 ```
@@ -391,7 +391,7 @@ file "$VERIFY/vendor_ramdisk00" "$VERIFY/vendor_ramdisk01"
 
 期望结果：
 
-- `vendor_ramdisk00`：type-1 platform，244 个 stock 模块。
+- `vendor_ramdisk00`：type-1 platform，CN OS4.0.5 为 247 个 stock 模块（Global 为 244 个）。
 - `vendor_ramdisk01`：type-2，name=`recovery`，最多 7 个补充模块。
 - 两者都是 LZ4 legacy。
 - combined vendor ramdisk 小于 60,000,000 字节。

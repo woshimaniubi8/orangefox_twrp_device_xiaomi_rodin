@@ -100,12 +100,12 @@ jobs:
             cn)
               image_name="OrangeFox-R12.0-Unofficial-rodin-system-compatible.img"
               disable_avb_image_name="OrangeFox-R12.0-Unofficial-rodin-disable-avb-system-compatible.img"
-              firmware_baseline="CN OS3.0.303.0.WOJCNXM"
+              firmware_baseline="CN OS4.0.5.0.XOJCNXM (HyperOS 4, 6.6.118)"
               ;;
             global)
               image_name="OrangeFox-R12.0-Unofficial-rodin-global-system-compatible.img"
               disable_avb_image_name="OrangeFox-R12.0-Unofficial-rodin-global-disable-avb-system-compatible.img"
-              firmware_baseline="Global OS3.0.301.0.WOJMIXM"
+              firmware_baseline="Global OS4.0.2.0.XOJMIXM"
               ;;
             *)
               echo "Unsupported RODIN_FIRMWARE_VARIANT: ${RODIN_FIRMWARE_VARIANT}" >&2
@@ -158,7 +158,7 @@ jobs:
           set -euo pipefail
           test -s "$GITHUB_WORKSPACE/device-tree/prebuilt/vendor_boot_stock.img"
           test "$(stat -c %s "$GITHUB_WORKSPACE/device-tree/prebuilt/vendor_boot_stock.img")" -eq 67108864
-          test "$(stat -c %s "$GITHUB_WORKSPACE/device-tree/prebuilt/global/vendor_ramdisk00")" -eq 29235080
+          test "$(stat -c %s "$GITHUB_WORKSPACE/device-tree/prebuilt/global/vendor_ramdisk00")" -eq 29308780
 
       - name: Setup build swap
         shell: bash
@@ -439,7 +439,7 @@ jobs:
           "$avbtool" verify_image --image "$avb_validation_dir/vendor_boot.img"
 
       - name: Save compiler cache
-        if: ${{ success() && steps.ccache_restore.outputs.cache-hit != 'true' }}
+        if: ${{ (success() || failure()) && steps.ccache_restore.outputs.cache-hit != 'true' }}
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -556,8 +556,8 @@ jobs:
 
           - Device-tree commit: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}
           - OrangeFox branch: ${ORANGEFOX_BRANCH}
-          - CN firmware profile: OS3.0.303.0.WOJCNXM
-          - Global firmware profile: OS3.0.301.0.WOJMIXM
+          - CN firmware profile: OS4.0.5.0.XOJCNXM
+          - Global firmware profile: OS4.0.2.0.XOJMIXM
           - GitHub run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
 
           This prerelease contains standard and disable-avb system-compatible vendor_boot images for both firmware profiles.

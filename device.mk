@@ -14,7 +14,7 @@ PRODUCT_VIRTUAL_AB_OTA := true
 PRODUCT_VIRTUAL_AB_COMPRESSION := true
 
 # OrangeFox 14.1 is Android 14 based and only exposes SystemSDK up to 34.
-# The supplied stock images report Android 15; OrangeFox 14.1 exposes
+# HyperOS 4 (Android 17) keeps vendor at API 35, and OrangeFox 14.1 exposes
 # SystemSDK up to 34, so keep the recovery build system at its supported API.
 PRODUCT_SHIPPING_API_LEVEL := 34
 

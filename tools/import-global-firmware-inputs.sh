@@ -6,9 +6,9 @@ TOP_DIR="$(cd -- "${DEVICE_DIR}/../../.." && pwd -P)"
 UNPACK_BOOTIMG="${TOP_DIR}/system/tools/mkbootimg/unpack_bootimg.py"
 
 EXPECTED_VENDOR_BOOT_SIZE=67108864
-EXPECTED_VENDOR_BOOT_SHA256="72b8ae7637af1924de8312855790de91f99abbc9c8c8ab6003ddce14abc4d956"
-EXPECTED_PLATFORM_SIZE=29235080
-EXPECTED_PLATFORM_SHA256="349cc6598f70ae401afe3071abed6de00815af39c5aded3551cff23364208731"
+EXPECTED_VENDOR_BOOT_SHA256="f751a3fd8907de860ecb0921f534b7f01fd99ec1e7c99a050a323e2e8c6f03bd"
+EXPECTED_PLATFORM_SIZE=29308780
+EXPECTED_PLATFORM_SHA256="85e66f452c17240aaf84824d646ca581e20c1ca8b9512a5d952f66bbb153d1d7"
 EXPECTED_DTB_SHA256="38369239c984fc191e36d043d19ccbea4c1cd09ee6c80f8646d9493f650a30ae"
 DESTINATION="${DEVICE_DIR}/prebuilt/global/vendor_ramdisk00"
 
@@ -32,7 +32,7 @@ check_sha256() {
 }
 
 if [[ $# -ne 1 ]]; then
-    echo "Usage: $0 /path/to/rodin_global_images_OS3.0.301.0.WOJMIXM_16.0/images/vendor_boot.img" >&2
+    echo "Usage: $0 /path/to/rodin_global_images_OS4.0.2.0.XOJMIXM_17.0/images/vendor_boot.img" >&2
     exit 2
 fi
 
@@ -44,7 +44,7 @@ for command_name in mktemp python3 sha256sum stat awk install mv; do
     command -v "$command_name" >/dev/null 2>&1 || die "required host command not found: $command_name"
 done
 
-# This importer is intentionally pinned to the Global 3.0.301 release. Kernel
+# This importer is intentionally pinned to the Global OS4.0.2.0.XOJMIXM release. Kernel
 # modules in its platform ramdisk differ from the CN 3.0.303 base and cannot be
 # safely substituted with a fragment from another firmware revision.
 check_size "$INPUT_VENDOR_BOOT" "$EXPECTED_VENDOR_BOOT_SIZE"
@@ -70,5 +70,5 @@ install -m 0644 "$platform_ramdisk" "$temporary_destination"
 check_sha256 "$temporary_destination" "$EXPECTED_PLATFORM_SHA256"
 mv -f "$temporary_destination" "$DESTINATION"
 
-echo "Imported Global OS3.0.301.0.WOJMIXM platform ramdisk: $DESTINATION"
+echo "Imported Global OS4.0.2.0.XOJMIXM platform ramdisk: $DESTINATION"
 sha256sum "$DESTINATION"

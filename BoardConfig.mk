@@ -126,9 +126,10 @@ TARGET_SCREEN_WIDTH := 1220
 TARGET_SCREEN_HEIGHT := 2712
 TW_MAX_BRIGHTNESS := 2047
 TW_DEFAULT_BRIGHTNESS := 1000
-# Global's stock 6.6.89 MTK DRM can lose the panel after Recovery completely
-# tears down and rebuilds the atomic pipeline. Keep its original blanktimer
-# state machine, but retain the configured pipeline across screen blanking.
+# Global devices can lose the panel after Recovery completely tears down
+# and rebuilds the atomic pipeline on screen blanking. Keep its original
+# blanktimer state machine, but retain the configured pipeline across screen
+# blanking.
 ifeq ($(RODIN_FIRMWARE_VARIANT),global)
 TW_DRM_BLANK_KEEP_PIPELINE := true
 endif
@@ -142,7 +143,7 @@ TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_EROFS := true
 # Recovery uses its own static userspace plus the stock KeyMint/Weaver stack;
 # it does not need Android's system APEX packages.  Excluding the generic
-# TWRP loop loader avoids stale loop devices on this Android 16 layout.
+# TWRP loop loader avoids stale loop devices on this layout.
 TW_EXCLUDE_APEX := true
 TW_DEFAULT_LANGUAGE := zh_CN
 # The first decrypt page opens before encrypted Fox settings can be read.
@@ -163,7 +164,7 @@ TWRP_INCLUDE_LOGCAT := true
 RECOVERY_SDCARD_ON_DATA := true
 BOARD_HAS_LARGE_FILESYSTEM := true
 
-# Android 16 FBE uses the device's MiTEE KeyMint and Gatekeeper services.
+# MiTEE KeyMint and Gatekeeper services handle FBE for both Android 16 and HyperOS 4.
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true

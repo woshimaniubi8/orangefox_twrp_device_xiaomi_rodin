@@ -11,8 +11,8 @@
 | Kernel            | `6.6.*`                                                  |
 | Layout            | A/B, dynamic partitions, virtual A/B userspace snapshots |
 | Recovery location | vendor boot header v4, named `recovery` fragment         |
-| Vendor base       | `OS3.0.303.0.WOJCNXM`, Android 15 / API 35               |
-| Installed system  | Android 16 HyperOS 3                                     |
+| Vendor base       | `OS4.0.5.0.XOJCNXM` (HyperOS 4), Android 17 / vendor API 35 |
+| Installed system  | HyperOS 4 (Android 17 system, vendor API 35); OS4.0.4 `6.6.118` ABI compatible |
 | Display           | `1220×2712`                                              |
 
 You can gou the prebuilt image from release
@@ -37,8 +37,10 @@ You can gou the prebuilt image from release
 
 ***
 
-The vendor metadata remains Android 15 because the Android 16 system uses an
-Android 15 vendor/GKI base.
+CN default profile: `OS4.0.5.0.XOJCNXM` on kernel `6.6.118-android15-8` (fixes #2 and adds HyperOS 4 support for #3).
+The vendor metadata stays at API 35 (Android 15 vendor) under HyperOS 4 Android 17, matching the stock vendor partition.
+OS4.0.4 and OS4.0.5 share the same kernel payload (`gf72a02f47f4b`), KMI (`6.6.118-android15-8`) and platform module ABI.
+Global `OS3.0.301.0.WOJMIXM` (6.6.89) remains a separate profile and must never be mixed with CN HyperOS 4 images.
 
 Build and porting documentation:
 
@@ -53,7 +55,7 @@ Device tree for the Redmi Turbo 4 (`rodin`), built against OrangeFox 14.1.
 The vendor boot layout, MediaTek HALs, firmware, and kernel modules follow
 [`KSN2redawew/android_device_xiaomi_rodin-twrp`](https://github.com/KSN2redawew/android_device_xiaomi_rodin-twrp)
 at commit `50c9afc`. Firmware-specific boot data comes from the supplied
-Android 16 HyperOS partition dump.
+firmware partition images (CN HyperOS 4 OS4.0.5 and Global HyperOS 4 OS4.0.2).
 
 ## Build
 
@@ -79,8 +81,8 @@ The delivered whole image uses the Android vendor boot v4 fragment model:
 
 1. The unnamed type-1 platform fragment is derived from the Android 16 stock
    fragment. It uses LZ4 legacy compression and retains the stock first-stage
-   init/runtime, SELinux policy, fstab, firmware, and all 244 stock boot
-   modules. Stock-recovery userspace that OrangeFox replaces is omitted.
+   init/runtime, SELinux policy, fstab, firmware, and all 247 CN stock boot
+   modules (244 for Global). Stock-recovery userspace that OrangeFox replaces is omitted.
 2. The named type-2 recovery fragment contains OrangeFox and only seven modules
    that are absent from stock or deliberately patched for recovery. It also
    uses LZ4 legacy compression.
@@ -155,7 +157,7 @@ The equivalent manually applied FocalTech path has now passed real-device
 touch testing. The archived source patches also pass a clean-worktree replay;
 the first image rebuilt from a fresh checkout should still receive a FocalTech
 boot, touch, FBE, and Android reboot regression test. Its patched module SHA-256 is
-`da967ce3f94ecc81153ee91f7e06a2b48eda0526b857688016ef660844bc70b2`.
+`6477387fb7474ce706c039bd6baf02969c62672eb200ac4dcc47a5a690f7f7cf`.
 
 The first crypto build reached the splash and then waited indefinitely for
 `android.system.keystore2.IKeystoreService`; keystore2 repeatedly aborted
@@ -208,9 +210,9 @@ device mode and the previous MTP state automatically. The monitor never reads
 the role-switch `role` attribute while in host mode because this kernel can
 block that read indefinitely.
 
-The Global OS3.0.301.0.WOJMIXM image is built from its own platform ramdisk.
+The Global OS4.0.2.0.XOJMIXM image is built from its own platform ramdisk.
 Its stock DTB is byte-identical to the CN baseline, while its modules use the
-6.6.89 ABI rather than CN's 6.6.77. Before Make assembles the recovery root,
+6.6.118 ABI (module build `gb0395fa07b32`, distinct from CN's `g54a15cf3acba` modules). Before Make assembles the recovery root,
 the build creates a patched seven-module Global source directory and directs
 `PRODUCT_COPY_FILES` to it. This makes the module set independent of callback
 ordering. The repacker also fails unless Global's Type-C/OTG stack exposes
@@ -263,7 +265,7 @@ power limitation, not a filesystem failure.
 
 Pushing to `main` starts the `Build and publish OrangeFox rodin` workflow. It
 initializes `repo` from the device tree's pinned 14.1 manifest and builds CN
-`OS3.0.303.0.WOJCNXM` and Global `OS3.0.301.0.WOJMIXM` profiles independently.
+`OS4.0.5.0.XOJCNXM` (6.6.118) and Global `OS3.0.301.0.WOJMIXM` profiles independently.
 Each profile uploads a standard 64 MiB system-compatible image and a
 `disable-avb` variant with SHA-256 files. The release job creates an immutable
 prerelease containing all four images, tagged with the workflow run and source
@@ -354,7 +356,7 @@ Host-side validation completed for the current build:
 - The pruned LZ4 platform fragment is 21,919,218 bytes, expands to 58,098,432
   bytes, and has SHA-256
   `2e4e350653a765f12a0feda4c52e34a4dccc1738d9082fc6a936d66f30cb29d6`.
-  It retains all 244 stock modules and the byte-identical normal-boot init,
+  It retains all 247 stock modules and the byte-identical normal-boot init,
   linker, libc, fstab, module metadata, firmware, and SELinux files. The two
   stock recovery HAL device fragments are removed from the platform's framework
   VINTF directory so servicemanager can load the OrangeFox keystore2 declaration.
@@ -374,8 +376,8 @@ Host-side validation completed for the current build:
 - Android 16 platform and touch modules are packed, with SPI1 initialized only
   after its MT6899 peripheral clock provider.
 - Patched SCP and Goodix module SHA-256 values are
-  `ebae9554467e148256cfbab90f0b6d7943d2818ae0cf09bad8aec650bbd99310`
-  and `3c2fe7db061743134b715e5a7c361690c3fa36cfacb9c15c1e0bb122e51ac966`.
+  `1e3be1d0c63d5aff624c1e65899b632d8547b48c3b547e32ff9b653bd520b01a`
+  and `9d03372316568662dbb7bb48ee1d7507bfdc24401abe4b38ee46dc06ac50345d` (CN 6.6.118).
 - Touch modules and the Android 16 TouchReport service start before OrangeFox.
 - Real-device testing captured 1,149 valid multitouch event lines and confirmed
   that the OrangeFox UI responds normally.

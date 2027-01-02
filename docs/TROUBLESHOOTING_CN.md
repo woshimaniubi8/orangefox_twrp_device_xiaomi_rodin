@@ -169,7 +169,7 @@ adb logcat -b kernel -d > logs/global-screen-wake-kernel.log
 
 ## 11. Recovery 正常但系统无法启动
 
-必须确认最终刷入的是 `OrangeFox-...-system-compatible.img`。正常 Android boot 只选择 type-1 platform fragment；它必须保留 stock first-stage init、linker、libc、fstab、SELinux、firmware 和全部 244 个模块。
+必须确认最终刷入的是 `OrangeFox-...-system-compatible.img`。正常 Android boot 只选择 type-1 platform fragment；它必须保留 stock first-stage init、linker、libc、fstab、SELinux、firmware 和全部 stock 模块（CN OS4.0.5 和 Global OS4.0.2 均为 247 个）。
 
 若 pstore 中出现下列组合：
 
